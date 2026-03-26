@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andhra Pradesh Administrative Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --pink: #ec4899;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card-glow: 0 0 30px rgba(0,212,255,0.08);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Noto Sans', sans-serif; font-size: 13px; min-height:100vh; overflow-x:hidden; }
+  
+  /* Animated background */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.04) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  #app { position:relative; z-index:1; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+     min-height: 64px;   
+    position:sticky; top:0; z-index:100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    flex-wrap: wrap; 
+    padding: 10px 16px;
+  }
+  .header-left { display:flex; align-items:center; gap:16px; }
+  .logo-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    color:#000; font-family:'Rajdhani',sans-serif; font-weight:700;
+    font-size:12px; padding:4px 10px; border-radius:4px; letter-spacing:1px;
+  }
+  .header h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  
+  /* Gradient Text */
+  background: linear-gradient(90deg, #00d4ff, #7c3aed, #ff6b35);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  /* Glow Effect */
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.4),
+               0 0 20px rgba(124, 58, 237, 0.3);
+
+  /* Animation */
+  position: relative;
+  display: inline-block;
+}
+.header h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(90deg, #00d4ff, #7c3aed);
+  transition: width 0.4s ease;
+}
+
+.header h1:hover::after {
+  width: 100%;
+}
+  .header-right { display:flex; align-items:center; gap:12px; }
+  .live-badge {
+    display:flex; align-items:center; gap:6px; background:rgba(16,185,129,0.1);
+    border:1px solid rgba(16,185,129,0.3); border-radius:20px; padding:4px 12px;
+    font-size:11px; color:var(--green); font-weight:600;
+  }
+  .live-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* SELECTORS BAR */
+  .selectors-bar {
+    background: var(--surface); border-bottom:1px solid var(--border);
+    padding:12px 24px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .selector-group { display:flex; align-items:center; gap:8px; }
+  .selector-group label { font-size:11px; color:var(--muted); font-weight:600; letter-spacing:0.5px; text-transform:uppercase; white-space:nowrap; }
+  select {
+    background: var(--surface2); border:1px solid var(--border); color:var(--text);
+    font-family:'Noto Sans',sans-serif; font-size:12px; padding:6px 28px 6px 10px;
+    border-radius:6px; cursor:pointer; outline:none; appearance:none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 8px center;
+    transition:border-color 0.2s; min-width:160px;
+  }
+  select:hover, select:focus { border-color: var(--accent); }
+  .sep { width:1px; height:24px; background:var(--border); }
+  .view-tabs { display:flex; gap:4px; margin-left:auto; }
+  .tab-btn {
+    padding:5px 14px; border-radius:5px; border:1px solid var(--border);
+    background:transparent; color:var(--muted); font-size:11px; cursor:pointer;
+    font-family:'Noto Sans',sans-serif; font-weight:600; transition:all 0.2s;
+  }
+  .tab-btn.active { background: var(--accent); border-color:var(--accent); color:#000; }
+  .tab-btn:hover:not(.active) { border-color:var(--accent); color:var(--accent); }
+
+  /* MAIN LAYOUT */
+  .main { padding:20px 24px; display:flex; flex-direction:column; gap:20px; }
+
+  /* BREADCRUMB */
+  .breadcrumb { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .breadcrumb span { color:var(--accent); font-weight:600; }
+  .breadcrumb .sep-bc { color:var(--border); }
+
+  /* KPI ROW */
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:12px; }
+  .kpi-card {
+    background: var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:16px; position:relative; overflow:hidden; cursor:default;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform:translateY(-2px); box-shadow: var(--card-glow); }
+  .kpi-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: var(--kpi-color, var(--accent));
+  }
+  .kpi-label { font-size:10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+  .kpi-value { font-family:'Rajdhani',sans-serif; font-size:26px; font-weight:700; color:var(--text); line-height:1; }
+  .kpi-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+  .kpi-icon { position:absolute; right:14px; top:14px; font-size:20px; opacity:0.4; }
+  .kpi-trend { display:inline-flex; align-items:center; gap:3px; font-size:10px; margin-top:6px; padding:2px 6px; border-radius:10px; font-weight:600; }
+  .trend-up { background:rgba(16,185,129,0.15); color:var(--green); }
+  .trend-dn { background:rgba(239,68,68,0.15); color:var(--red); }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .grid-4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; }
+  .grid-65 { display:grid; grid-template-columns:1.6fr 1fr; gap:16px; }
+  .grid-56 { display:grid; grid-template-columns:1fr 1.6fr; gap:16px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:18px; position:relative; overflow:hidden;
+  }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .card-title { font-family:'Rajdhani',sans-serif; font-size:14px; font-weight:700; color:var(--text); letter-spacing:0.5px; }
+  .card-badge { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .badge-blue { background:rgba(0,212,255,0.15); color:var(--accent); border:1px solid rgba(0,212,255,0.2); }
+  .badge-green { background:rgba(16,185,129,0.15); color:var(--green); border:1px solid rgba(16,185,129,0.2); }
+  .badge-orange { background:rgba(255,107,53,0.15); color:var(--accent2); border:1px solid rgba(255,107,53,0.2); }
+  .badge-red { background:rgba(239,68,68,0.15); color:var(--red); border:1px solid rgba(239,68,68,0.2); }
+
+  /* MLA PROFILE */
+  .mla-profile { display:flex; gap:16px; align-items:flex-start; }
+  .mla-avatar {
+    width:72px; height:72px; border-radius:12px; flex-shrink:0;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    display:flex; align-items:center; justify-content:center; font-size:28px;
+    border:2px solid rgba(0,212,255,0.2);
+  }
+  .mla-info { flex:1; }
+  .mla-name { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; margin-bottom:4px; }
+  .mla-party { display:inline-block; background:rgba(0,212,255,0.1); border:1px solid rgba(0,212,255,0.2); color:var(--accent); font-size:11px; padding:2px 8px; border-radius:4px; margin-bottom:8px; }
+  .mla-meta { display:flex; flex-wrap:wrap; gap:8px; }
+  .mla-meta-item { font-size:11px; color:var(--muted); display:flex; align-items:center; gap:4px; }
+  .mla-meta-item span { color:var(--text); font-weight:500; }
+  .mla-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .mla-stat { background:var(--surface2); border-radius:6px; padding:8px; text-align:center; }
+  .mla-stat-val { font-family:'Rajdhani',sans-serif; font-size:16px; font-weight:700; color:var(--accent); }
+  .mla-stat-lbl { font-size:10px; color:var(--muted); }
+
+  /* VOTER BARS */
+  .voter-section { display:flex; flex-direction:column; gap:10px; }
+  .voter-row { display:flex; align-items:center; gap:10px; }
+  .voter-label { width:90px; font-size:11px; color:var(--muted); flex-shrink:0; }
+  .voter-bar-wrap { flex:1; height:10px; background:var(--surface2); border-radius:5px; overflow:hidden; }
+  .voter-bar { height:100%; border-radius:5px; transition:width 0.8s ease; }
+  .voter-val { width:50px; text-align:right; font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; }
+
+  /* AGE PYRAMID */
+  .age-row { display:flex; align-items:center; gap:6px; margin-bottom:6px; }
+  .age-label { width:55px; font-size:11px; color:var(--muted); text-align:right; flex-shrink:0; }
+  .age-bar-left { height:14px; border-radius:3px 0 0 3px; transition:width 0.8s; }
+  .age-bar-right { height:14px; border-radius:0 3px 3px 0; transition:width 0.8s; }
+  .age-center { width:2px; background:var(--border); height:14px; flex-shrink:0; }
+
+  /* CHARTS */
+  .chart-wrap { position:relative; }
+  canvas { max-width:100%; }
+
+  /* ISSUES LIST */
+  .issue-item {
+    display:flex; align-items:flex-start; gap:10px; padding:10px;
+    background:var(--surface2); border-radius:8px; margin-bottom:8px;
+    border-left:3px solid var(--issue-color, var(--red));
+    transition:transform 0.15s;
+  }
+  .issue-item:hover { transform:translateX(3px); }
+  .issue-icon { font-size:18px; flex-shrink:0; }
+  .issue-title { font-size:12px; font-weight:600; color:var(--text); margin-bottom:2px; }
+  .issue-desc { font-size:11px; color:var(--muted); }
+  .issue-severity { font-size:10px; padding:1px 7px; border-radius:10px; font-weight:700; flex-shrink:0; margin-top:1px; }
+  .sev-high { background:rgba(239,68,68,0.2); color:var(--red); }
+  .sev-med { background:rgba(245,158,11,0.2); color:var(--yellow); }
+  .sev-low { background:rgba(16,185,129,0.2); color:var(--green); }
+
+  /* DEVELOPMENT TIMELINE */
+  .timeline { position:relative; padding-left:20px; }
+  .timeline::before { content:''; position:absolute; left:7px; top:0; bottom:0; width:2px; background:var(--border); }
+  .timeline-item { position:relative; margin-bottom:14px; }
+  .timeline-dot { position:absolute; left:-16px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--accent); border:2px solid var(--bg); }
+  .timeline-year { font-size:10px; color:var(--accent); font-weight:700; margin-bottom:2px; }
+  .timeline-title { font-size:12px; font-weight:600; color:var(--text); margin-bottom:2px; }
+  .timeline-desc { font-size:11px; color:var(--muted); }
+  .timeline-budget { font-size:10px; color:var(--green); font-weight:600; margin-top:2px; }
+
+  /* OCCUPATION TABLE */
+  .occ-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); }
+  .occ-row:last-child { border:none; }
+  .occ-icon { font-size:16px; width:24px; text-align:center; flex-shrink:0; }
+  .occ-name { flex:1; font-size:12px; color:var(--text); }
+  .occ-bar-wrap { width:100px; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; }
+  .occ-bar { height:100%; border-radius:3px; background: linear-gradient(90deg, var(--accent), var(--accent3)); }
+  .occ-pct { width:35px; text-align:right; font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; color:var(--accent); }
+  .occ-count { width:55px; text-align:right; font-size:11px; color:var(--muted); }
+
+  /* BUSINESS TABLE */
+  .biz-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .biz-card { background:var(--surface2); border-radius:8px; padding:10px; text-align:center; border:1px solid var(--border); }
+  .biz-icon { font-size:22px; margin-bottom:6px; }
+  .biz-val { font-family:'Rajdhani',sans-serif; font-size:18px; font-weight:700; color:var(--accent); }
+  .biz-lbl { font-size:10px; color:var(--muted); }
+
+  /* VILLAGE TABLE */
+  .vtable { width:100%; border-collapse:collapse; }
+  .vtable th {
+    text-align:left; font-size:10px; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:0.5px; padding:6px 8px;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .vtable td { padding:7px 8px; font-size:12px; border-bottom:1px solid rgba(30,45,69,0.5); }
+  .vtable tr:hover td { background:var(--surface2); cursor:pointer; }
+  .vtable tr.selected td { background:rgba(0,212,255,0.08); }
+  .v-name { font-weight:600; color:var(--accent); }
+  .v-pop { font-family:'Rajdhani',sans-serif; font-weight:600; }
+  .progress-mini { height:4px; border-radius:2px; background:var(--surface2); }
+  .progress-fill { height:100%; border-radius:2px; }
+
+  /* WORKER CARDS */
+  .worker-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .worker-card { background:var(--surface2); border-radius:8px; padding:10px; border:1px solid var(--border); }
+  .worker-name { font-size:12px; font-weight:600; color:var(--text); margin-bottom:4px; }
+  .worker-role { font-size:10px; color:var(--muted); margin-bottom:6px; }
+  .worker-contact { font-size:11px; color:var(--accent); }
+  .worker-badge { font-size:10px; padding:1px 6px; border-radius:10px; background:rgba(0,212,255,0.1); color:var(--accent); border:1px solid rgba(0,212,255,0.2); display:inline-block; margin-bottom:4px; }
+
+  /* TABS for content views */
+  .content-tabs { display:flex; gap:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .ctab { padding:5px 12px; border-radius:5px; border:1px solid var(--border); background:transparent; color:var(--muted); font-size:11px; cursor:pointer; font-family:'Noto Sans',sans-serif; transition:all 0.2s; }
+  .ctab.active { background:var(--surface2); border-color:var(--accent); color:var(--accent); }
+
+  /* SECTION DIVIDERS */
+  .section-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .section-line { flex:1; height:1px; background:var(--border); }
+  .section-title { font-family:'Rajdhani',sans-serif; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:var(--surface); }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+  /* RESPONSIVE */
+  @media(max-width:900px) {
+    .grid-2,.grid-3,.grid-4,.grid-65,.grid-56 { grid-template-columns:1fr; }
+    .kpi-row { grid-template-columns:repeat(2,1fr); }
+  }
+  @media(max-width:600px) {
+    .kpi-row { grid-template-columns:1fr 1fr; }
+    .main { padding:12px; }
+    .selectors-bar { padding:10px 12px; }
+  }
+
+  .anim-in { animation: fadeUp 0.4s ease forwards; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .delay-1 { animation-delay:0.05s; }
+  .delay-2 { animation-delay:0.10s; }
+  .delay-3 { animation-delay:0.15s; }
+  .delay-4 { animation-delay:0.20s; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-badge">🇮🇳 AP</div>
+    <h1>Nenu Unnanu Nenu Vinnanu</h1>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div> LIVE DATA</div>
+    <div style="font-size:11px;color:var(--muted)">Last updated: <span style="color:var(--text)">Mar 2025</span></div>
+  </div>
+</header>
+
+<!-- SELECTORS BAR -->
+<div class="selectors-bar">
+  <div class="selector-group">
+    <label>District</label>
+    <select id="districtSelect" onchange="updateDistrict()">
+      <option value="VZG" selected>Guntur</option>
+      <option value="KRN">Bapatla</option>
+      <option value="CHT">Bapatla</option>
+    </select>
+  </div>
+   <div class="selector-group">
+    <label>Constituency</label>
+    <select id="constituencySelect" onchange="updateMandal()">
+      <option value="SEC" selected>Mangalagiri</option>
+      <option value="UPN">chirala</option>
+      <option value="LBN">bapatla</option>
+    </select>
+  </div>
+  <div class="sep"></div>
+  <div class="selector-group">
+    <label>Mandal</label>
+    <select id="mandalSelect" onchange="renderDashboard()">
+      <option value="ALL" selected>All Mandals</option>
+      <option value="MND1">Mandal 1</option>
+      <option value="MND2">Mandal 2</option>
+    </select>
+  </div>
+  
+  <div class="sep"></div>
+  <div class="selector-group">
+    <label>Village / Ward</label>
+    <select id="villageSelect" onchange="renderDashboard()">
+      <option value="ALL" selected>All Villages</option>
+      <option value="V1">Village 1</option>
+      <option value="V2">Village 2</option>
+    </select>
+  </div>
+  <div class="view-tabs" style="margin-left:auto">
+    <button class="tab-btn active" onclick="switchView('overview',this)">Overview</button>
+    <button class="tab-btn" onclick="switchView('demographics',this)">Demographics</button>
+    <button class="tab-btn" onclick="switchView('development',this)">Development</button>
+    <button class="tab-btn" onclick="switchView('workers',this)">Workers</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent"></div>
+
+</div>
+
+<script>
+// =============================
+// ANDHRA PRADESH DATA
+// =============================
+const DATA = {
+  VZG: {
+    name: "Guntur",
+    mla: "Shri G. Hari",
+    party: "TDP",
+    gender: "Male",
+    tenure: "2019–Present",
+    age: 58,
+    wins: 4,
+    population: 4288350,
+    male: 2186260,
+    female: 2102090,
+    children: 502000,
+    voters: 3098000,
+    maleVoters: 1580000,
+    femaleVoters: 1518000,
+    thirdGender: 240,
+    literacy: 82.4,
+    sc: 18.2,
+    st: 6.1,
+    obc: 42.3,
+    general: 33.4,
+    ageGroups: [
+      {g:"0-18",m:251000,f:251000},
+      {g:"19-30",m:412000,f:375000},
+      {g:"31-45",m:664000,f:624000},
+      {g:"46-60",m:479000,f:450000},
+      {g:"60+",m:244000,f:232000}
+    ],
+    issues:[
+      {icon:"💧",title:"Water Supply Crisis",desc:"35% areas face daily shortages; pipeline aging 40+ years",sev:"high",color:"#ef4444"},
+      {icon:"🛣️",title:"Port Road Infrastructure",desc:"142 km arterial roads need urgent repair",sev:"high",color:"#ef4444"},
+      {icon:"🏫",title:"School Overcrowding",desc:"Govt schools at 135% capacity; 25 classrooms needed",sev:"med",color:"#f59e0b"},
+      {icon:"🏥",title:"Healthcare Access",desc:"1 PHC per 48,000 people vs standard 1:30,000",sev:"med",color:"#f59e0b"},
+      {icon:"💡",title:"Streetlight Coverage",desc:"42% streets unlit; affects women safety",sev:"med",color:"#f59e0b"},
+      {icon:"🗑️",title:"Solid Waste Mgmt",desc:"Daily 38 MT waste; 6 processing centers needed",sev:"low",color:"#10b981"},
+    ],
+    development:[
+      {year:"2020",title:"Port Infrastructure Expansion",desc:"Deep water port phase 1 commissioned",budget:"₹850 Cr"},
+      {year:"2021",title:"Coastal Highway Project",desc:"120 km highway widening; 8 underpasses",budget:"₹450 Cr"},
+      {year:"2022",title:"Water Treatment Plant",desc:"25 MLD capacity plant at Visakhapatnam",budget:"₹280 Cr"},
+      {year:"2023",title:"IT & Tech Hub",desc:"Software tech park with 500 companies",budget:"₹350 Cr"},
+      {year:"2024",title:"Smart Port Initiative",desc:"Digital ship tracking & automation",budget:"₹600 Cr"},
+    ],
+    occupations:[
+      {icon:"🏭",name:"Manufacturing & Industry",pct:22,count:"943,438"},
+      {icon:"🛒",name:"Trade & Commerce",pct:18,count:"773,503"},
+      {icon:"👔",name:"Government/PSU",pct:16,count:"686,136"},
+      {icon:"🚗",name:"Transport",pct:12,count:"514,602"},
+      {icon:"🏗️",name:"Construction Labour",pct:10,count:"428,835"},
+      {icon:"🎓",name:"Education/Professionals",pct:9,count:"385,951"},
+      {icon:"🌾",name:"Agriculture",pct:7,count:"300,185"},
+      {icon:"🔧",name:"Skilled Trades",pct:6,count:"257,301"},
+    ],
+    business:{shops:28400,industries:1240,startups:520,markets:45,banks:150,hotels:890},
+    mandals:[
+      {name:"Bapatla",pop:1280000,voters:924000,maleV:470000,femV:454000,issues:3,projects:4},
+      {name:"Tenali",pop:862000,voters:622000,maleV:316000,femV:306000,issues:2,projects:3},
+      {name:"parchur",pop:742000,voters:535000,maleV:272000,femV:263000,issues:4,projects:5}
+    ],
+    villages:[
+      {name:"Kaza",pop:380000,maleV:193000,femV:187000,literacy:85,issues:2,workers:3},
+      {name:"vadlamudi",pop:310000,maleV:157000,femV:153000,literacy:82,issues:3,workers:2},
+      {name:"adusumalli",pop:1200000,maleV:610000,femV:590000,literacy:84,issues:2,workers:4},
+    ],
+    workers:[
+      {name:"Rama Krishna Rao",role:"District Collector – Visakhapatnam",phone:"98480-XXXXX",party:"TDP",level:"District"},
+      {name:"Lakshmi Devi",role:"Municipal Commissioner",phone:"96524-XXXXX",party:"TDP",level:"District"},
+      {name:"Suresh Reddy",role:"Mandal Development Officer",phone:"94402-XXXXX",party:"TDP",level:"Mandal"},
+      {name:"Fatima Begum",role:"Ward Corporator – Ward 12",phone:"93920-XXXXX",party:"TDP",level:"Village"},
+      {name:"P. Venkatesh",role:"Mandal Coordinator – Anakapalle",phone:"97012-XXXXX",party:"TDP",level:"Mandal"},
+      {name:"S. Ramaiah",role:"Booth Agent – Booth 45",phone:"91545-XXXXX",party:"TDP",level:"Village"},
+    ]
+  },
+  KRN: {
+    name: "Bapatla",
+    mla: "Shri K. Raghuram",
+    party: "YSR",
+    gender: "Male",
+    tenure: "2019–Present",
+    age: 56,
+    wins: 3,
+    population: 4529342,
+    male: 2310000,
+    female: 2219342,
+    children: 530000,
+    voters: 3268000,
+    maleVoters: 1668000,
+    femaleVoters: 1600000,
+    thirdGender: 240,
+    literacy: 84.2,
+    sc: 16.8,
+    st: 5.2,
+    obc: 45.6,
+    general: 32.4,
+    ageGroups: [
+      {g:"0-18",m:264000,f:266000},
+      {g:"19-30",m:438000,f:398000},
+      {g:"31-45",m:721000,f:682000},
+      {g:"46-60",m:514000,f:485000},
+      {g:"60+",m:260000,f:250000}
+    ],
+    issues:[
+      {icon:"🌊",title:"Flood Management",desc:"Krishna river flooding during monsoons; 8 breach zones",sev:"high",color:"#ef4444"},
+      {icon:"🛣️",title:"Urban Road Network",desc:"156 km roads require rehabilitation",sev:"high",color:"#ef4444"},
+      {icon:"🏥",title:"Healthcare Expansion",desc:"Need 8 more tertiary care centers",sev:"med",color:"#f59e0b"},
+      {icon:"🏫",title:"Education Quality",desc:"Rural schools lack basic infrastructure",sev:"med",color:"#f59e0b"},
+      {icon:"⚡",title:"Power Distribution",desc:"18% villages have inadequate supply",sev:"med",color:"#f59e0b"},
+    ],
+    development:[
+      {year:"2020",title:"Capital Region Development",desc:"New capital area infrastructure",budget:"₹1200 Cr"},
+      {year:"2021",title:"Metro Rail Expansion",desc:"48 km metro rail operational",budget:"₹850 Cr"},
+      {year:"2022",title:"Industrial Park",desc:"2000 acre IT & manufacturing park",budget:"₹450 Cr"},
+      {year:"2023",title:"IT Hub Development",desc:"500+ tech companies operational",budget:"₹680 Cr"},
+      {year:"2024",title:"Green Energy Zone",desc:"500 MW solar capacity commissioned",budget:"₹520 Cr"},
+    ],
+    occupations:[
+      {icon:"🌾",name:"Agriculture",pct:28,count:"1,268,216"},
+      {icon:"🛒",name:"Trade & Commerce",pct:20,count:"905,868"},
+      {icon:"🏭",name:"Manufacturing",pct:16,count:"724,694"},
+      {icon:"👔",name:"Government/PSU",pct:14,count:"634,108"},
+      {icon:"🚗",name:"Transport",pct:10,count:"452,934"},
+      {icon:"🏗️",name:"Construction",pct:8,count:"362,347"},
+      {icon:"🎓",name:"Education",pct:3,count:"135,880"},
+      {icon:"🔧",name:"Skilled Trades",pct:1,count:"45,293"},
+    ],
+    business:{shops:32100,industries:1450,startups:280,markets:68,banks:180,hotels:650},
+    mandals:[
+      {name:"Vijayawada City",pop:1850000,voters:1336000,maleV:680000,femV:656000,issues:4,projects:5},
+      {name:"Mangalagiri",pop:680000,voters:490000,maleV:250000,femV:240000,issues:2,projects:3},
+      {name:"Ibrahimpatnam",pop:520000,voters:374000,maleV:190000,femV:184000,issues:3,projects:2},
+      {name:"Mylavaram",pop:479342,voters:346000,maleV:176000,femV:170000,issues:2,projects:2},
+    ],
+    villages:[
+      {name:"Vijayawada City",pop:1850000,maleV:942000,femV:908000,literacy:88,issues:2,workers:4},
+      {name:"Mangalagiri",pop:680000,maleV:346000,femV:334000,literacy:84,issues:3,workers:2},
+      {name:"Ibrahimpatnam",pop:520000,maleV:264000,femV:256000,literacy:81,issues:2,workers:3},
+    ],
+    workers:[
+      {name:"Venkat Rao",role:"District Collector – Krishna",phone:"98480-XXXXX",party:"YSR",level:"District"},
+      {name:"Priya Sharma",role:"Municipal Commissioner",phone:"96524-XXXXX",party:"YSR",level:"District"},
+      {name:"Arun Kumar",role:"Mandal Development Officer",phone:"94402-XXXXX",party:"YSR",level:"Mandal"},
+      {name:"Divya Reddy",role:"Ward Corporator – Ward 8",phone:"93920-XXXXX",party:"YSR",level:"Village"},
+      {name:"Mohan Singh",role:"Mandal Coordinator",phone:"97012-XXXXX",party:"YSR",level:"Mandal"},
+      {name:"Kavya Nair",role:"Booth Agent",phone:"91545-XXXXX",party:"YSR",level:"Village"},
+    ]
+  },
+  CHT: {
+    name: "Bapatla",
+    mla: "Shri B. Chiranjeevi",
+    party: "TDP",
+    gender: "Male",
+    tenure: "2019–Present",
+    age: 54,
+    wins: 2,
+    population: 4171429,
+    male: 2127319,
+    female: 2044110,
+    children: 488000,
+    voters: 3012000,
+    maleVoters: 1536000,
+    femaleVoters: 1476000,
+    thirdGender: 240,
+    literacy: 79.8,
+    sc: 20.4,
+    st: 7.8,
+    obc: 40.2,
+    general: 31.6,
+    ageGroups: [
+      {g:"0-18",m:243000,f:245000},
+      {g:"19-30",m:409000,f:371000},
+      {g:"31-45",m:668000,f:630000},
+      {g:"46-60",m:487000,f:460000},
+      {g:"60+",m:236000,f:226000}
+    ],
+    issues:[
+      {icon:"⛏️",title:"Mining Pollution",desc:"Air quality Index at 180+ (severe); 48 violations",sev:"high",color:"#ef4444"},
+      {icon:"💧",title:"Groundwater Depletion",desc:"Water table dropped 40ft in 5 years",sev:"high",color:"#ef4444"},
+      {icon:"🌡️",title:"Dust Control",desc:"16 major quarries without pollution control",sev:"high",color:"#ef4444"},
+      {icon:"🏥",title:"Health Infrastructure",desc:"Mining-related respiratory issues up 35%",sev:"med",color:"#f59e0b"},
+    ],
+    development:[
+      {year:"2020",title:"Tirupati Temple Development",desc:"Temple infrastructure upgrades",budget:"₹240 Cr"},
+      {year:"2021",title:"Urban Infrastructure",desc:"City roads & utilities expansion",budget:"₹180 Cr"},
+      {year:"2022",title:"Tourism Promotion",desc:"Heritage site development & hotels",budget:"₹160 Cr"},
+      {year:"2023",title:"Environmental Project",desc:"Afforestation & water conservation",budget:"₹220 Cr"},
+      {year:"2024",title:"Healthcare Centers",desc:"8 new medical centers commissioned",budget:"₹140 Cr"},
+    ],
+    occupations:[
+      {icon:"🏭",name:"Mining & Quarrying",pct:24,count:"1001142"},
+      {icon:"🌾",name:"Agriculture",pct:22,count:"917714"},
+      {icon:"👔",name:"Government/PSU",pct:18,count:"750857"},
+      {icon:"🛒",name:"Trade & Commerce",pct:16,count:"667428"},
+      {icon:"🚗",name:"Transport",pct:10,count:"417143"},
+      {icon:"🏗️",name:"Construction",pct:6,count:"250286"},
+      {icon:"🔧",name:"Skilled Trades",pct:3,count:"125143"},
+      {icon:"🎓",name:"Education",pct:1,count:"41714"},
+    ],
+    business:{shops:24800,industries:980,startups:180,markets:52,banks:120,hotels:420},
+    mandals:[
+      {name:"Chittoor City",pop:890000,voters:642000,maleV:327000,femV:315000,issues:3,projects:3},
+      {name:"Palamaner",pop:620000,voters:447000,maleV:228000,femV:219000,issues:4,projects:2},
+      {name:"Tirupati",pop:780000,voters:562000,maleV:286000,femV:276000,issues:2,projects:4},
+      {name:"Srikalahasti",pop:881429,voters:636000,maleV:324000,femV:312000,issues:3,projects:2},
+    ],
+    villages:[
+      {name:"Chittoor City",pop:890000,maleV:453000,femV:437000,literacy:82,issues:2,workers:3},
+      {name:"Tirupati",pop:780000,maleV:396000,femV:384000,literacy:80,issues:3,workers:2},
+      {name:"Srikalahasti",pop:881429,maleV:448000,femV:433000,literacy:76,issues:2,workers:4},
+    ],
+    workers:[
+      {name:"Srinivasa Rao",role:"District Collector – Chittoor",phone:"98480-XXXXX",party:"TDP",level:"District"},
+      {name:"Anitha Kumar",role:"Municipal Commissioner",phone:"96524-XXXXX",party:"TDP",level:"District"},
+      {name:"Rajesh Gupta",role:"Mandal Development Officer",phone:"94402-XXXXX",party:"TDP",level:"Mandal"},
+      {name:"Sunita Devi",role:"Ward Corporator – Ward 5",phone:"93920-XXXXX",party:"TDP",level:"Village"},
+      {name:"Harish Kumar",role:"Mandal Coordinator",phone:"97012-XXXXX",party:"TDP",level:"Mandal"},
+      {name:"Meera Singh",role:"Booth Agent",phone:"91545-XXXXX",party:"TDP",level:"Village"},
+    ]
+  }
+};
+
+let currentView = 'overview';
+let charts = {};
+
+function getActiveData() {
+  const district = document.getElementById('districtSelect').value;
+  return DATA[district];
+}
+
+function switchView(v, btn) {
+  currentView = v;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard();
+}
+
+function updateDistrict() { renderDashboard(); }
+
+function renderDashboard() {
+  const d = getActiveData();
+
+  Object.values(charts).forEach(c => { try{c.destroy()}catch(e){} });
+  charts = {};
+
+  const mc = document.getElementById('mainContent');
+  mc.innerHTML = '';
+
+  if(currentView === 'overview') renderOverview(mc, d);
+  else if(currentView === 'demographics') renderDemographics(mc, d);
+  else if(currentView === 'development') renderDevelopment(mc, d);
+  else if(currentView === 'workers') renderWorkers(mc, d);
+}
+
+// =============================
+// OVERVIEW VIEW
+// =============================
+function renderOverview(mc, d) {
+  mc.innerHTML += `<div class="breadcrumb anim-in">
+    <span>Andhra Pradesh</span><div class="sep-bc">›</div>
+    <span>${d.name}</span> — District Overview
+  </div>`;
+
+  mc.innerHTML += `<div class="kpi-row anim-in delay-1">
+    <div class="kpi-card" style="--kpi-color:#00d4ff"><div class="kpi-icon">👥</div><div class="kpi-label">Total Population</div><div class="kpi-value">${(d.population/1000000).toFixed(2)}M</div><div class="kpi-sub">Est. Census 2024</div></div>
+    <div class="kpi-card" style="--kpi-color:#7c3aed"><div class="kpi-icon">🗳️</div><div class="kpi-label">Total Voters</div><div class="kpi-value">${(d.voters/1000000).toFixed(2)}M</div><div class="kpi-sub">Registered voters</div></div>
+    <div class="kpi-card" style="--kpi-color:#ec4899"><div class="kpi-icon">♀️</div><div class="kpi-label">Female Voters</div><div class="kpi-value">${(d.femaleVoters/1000000).toFixed(2)}M</div><div class="kpi-sub"><span class="kpi-trend trend-up">▲ 2.1%</span> vs 2019</div></div>
+    <div class="kpi-card" style="--kpi-color:#3b82f6"><div class="kpi-icon">♂️</div><div class="kpi-label">Male Voters</div><div class="kpi-value">${(d.maleVoters/1000000).toFixed(2)}M</div><div class="kpi-sub"><span class="kpi-trend trend-up">▲ 1.8%</span> vs 2019</div></div>
+    <div class="kpi-card" style="--kpi-color:#f59e0b"><div class="kpi-icon">👶</div><div class="kpi-label">Children U-18</div><div class="kpi-value">${(d.children/100000).toFixed(1)}L</div><div class="kpi-sub">Non-voter population</div></div>
+    <div class="kpi-card" style="--kpi-color:#10b981"><div class="kpi-icon">📚</div><div class="kpi-label">Literacy Rate</div><div class="kpi-value">${d.literacy}%</div><div class="kpi-sub"><span class="kpi-trend trend-up">▲ 3.2%</span> since 2019</div></div>
+  </div>`;
+
+  // MLA + Voter Distribution
+  mc.innerHTML += `<div class="grid-65 anim-in delay-2" id="mlaVoterRow"></div>`;
+  const mlaVoterRow = document.getElementById('mlaVoterRow');
+
+  const mlaCard = document.createElement('div');
+  mlaCard.className = 'card';
+  mlaCard.innerHTML = `
+    <div class="card-header"><div class="card-title">🏛️ MLA / REPRESENTATIVE</div><span class="card-badge badge-blue">District Head</span></div>
+    <div class="mla-profile">
+      <div class="mla-avatar">${d.gender === 'Male' ? '👨' : '👩'}</div>
+      <div class="mla-info">
+        <div class="mla-name">${d.mla}</div>
+        <div><span class="mla-party">${d.party}</span></div>
+        <div class="mla-meta">
+          <div class="mla-meta-item">🗓️ Tenure: <span>${d.tenure}</span></div>
+          <div class="mla-meta-item">🧑 Age: <span>${d.age} yrs</span></div>
+          <div class="mla-meta-item">⚥ Gender: <span>${d.gender}</span></div>
+          <div class="mla-meta-item">🏆 Wins: <span>${d.wins}× MLA</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="mla-stats">
+      <div class="mla-stat"><div class="mla-stat-val">₹180 Cr</div><div class="mla-stat-lbl">MLALAD Fund</div></div>
+      <div class="mla-stat"><div class="mla-stat-val">86%</div><div class="mla-stat-lbl">Fund Utilised</div></div>
+      <div class="mla-stat"><div class="mla-stat-val">${d.mandals.length}</div><div class="mla-stat-lbl">Mandals</div></div>
+      <div class="mla-stat"><div class="mla-stat-val">${d.villages.length}</div><div class="mla-stat-lbl">Villages</div></div>
+    </div>`;
+  mlaVoterRow.appendChild(mlaCard);
+
+  const voterCard = document.createElement('div');
+  voterCard.className = 'card';
+  voterCard.innerHTML = `<div class="card-header"><div class="card-title">🗳️ VOTER DISTRIBUTION</div><span class="card-badge badge-green">2024 Rolls</span></div>`;
+  const totalV = d.maleVoters + d.femaleVoters + d.thirdGender;
+  const voterRows = [
+    {label:'Male Voters', val: d.maleVoters, pct:((d.maleVoters/totalV)*100).toFixed(1), color:'#3b82f6'},
+    {label:'Female Voters', val: d.femaleVoters, pct:((d.femaleVoters/totalV)*100).toFixed(1), color:'#ec4899'},
+    {label:'3rd Gender', val: d.thirdGender, pct:((d.thirdGender/totalV)*100).toFixed(2), color:'#7c3aed'},
+  ];
+  const vs = document.createElement('div'); vs.className = 'voter-section';
+  voterRows.forEach(r => {
+    vs.innerHTML += `<div class="voter-row"><div class="voter-label">${r.label}</div><div class="voter-bar-wrap"><div class="voter-bar" style="width:${r.pct}%;background:${r.color}"></div></div><div class="voter-val" style="color:${r.color}">${r.pct}%</div></div>`;
+  });
+  voterCard.appendChild(vs);
+  const cWrap = document.createElement('div'); cWrap.style.height='140px'; cWrap.style.marginTop='12px';
+  const cv = document.createElement('canvas'); cv.id='voterDonut'; cWrap.appendChild(cv);
+  voterCard.appendChild(cWrap);
+  mlaVoterRow.appendChild(voterCard);
+
+  setTimeout(() => {
+    charts.voterDonut = new Chart(document.getElementById('voterDonut'), {
+      type:'doughnut',
+      data:{ labels:['Male','Female','3rd Gender'], datasets:[{data:[d.maleVoters,d.femaleVoters,d.thirdGender], backgroundColor:['#3b82f6','#ec4899','#7c3aed'], borderWidth:0, hoverOffset:6}]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{color:'#94a3b8',font:{size:11},boxWidth:12}}, tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw.toLocaleString()}`}}}}
+    });
+  },100);
+
+  // Issues + Development
+  mc.innerHTML += `<div class="grid-2 anim-in delay-3" id="issueDevRow"></div>`;
+  const issueDevRow = document.getElementById('issueDevRow');
+
+  const issCard = document.createElement('div'); issCard.className = 'card';
+  issCard.innerHTML = `<div class="card-header"><div class="card-title">⚠️ KEY ISSUES TO ADDRESS</div><span class="card-badge badge-red">${d.issues.length} Active</span></div>`;
+  d.issues.forEach(i => {
+    issCard.innerHTML += `<div class="issue-item" style="--issue-color:${i.color}"><div class="issue-icon">${i.icon}</div><div style="flex:1"><div class="issue-title">${i.title}</div><div class="issue-desc">${i.desc}</div></div><div class="issue-severity sev-${i.sev}">${i.sev.toUpperCase()}</div></div>`;
+  });
+  issueDevRow.appendChild(issCard);
+
+  const devCard = document.createElement('div'); devCard.className = 'card';
+  devCard.innerHTML = `<div class="card-header"><div class="card-title">🏗️ DEVELOPMENT — LAST 5 YEARS</div><span class="card-badge badge-blue">2020–2024</span></div><div class="timeline">`;
+  d.development.forEach((dev,i) => {
+    const colors = ['#00d4ff','#7c3aed','#10b981','#f59e0b','#ec4899'];
+    devCard.innerHTML += `<div class="timeline-item"><div class="timeline-dot" style="background:${colors[i%5]}"></div><div class="timeline-year">${dev.year}</div><div class="timeline-title">${dev.title}</div><div class="timeline-desc">${dev.desc}</div><div class="timeline-budget">${dev.budget} invested</div></div>`;
+  });
+  devCard.innerHTML += '</div>';
+  issueDevRow.appendChild(devCard);
+
+  // Occupation + Business
+  mc.innerHTML += `<div class="grid-2 anim-in delay-4" id="occBizRow"></div>`;
+  const occBizRow = document.getElementById('occBizRow');
+
+  const occCard = document.createElement('div'); occCard.className = 'card';
+  occCard.innerHTML = `<div class="card-header"><div class="card-title">💼 WORKFORCE & OCCUPATION</div><span class="card-badge badge-green">Working Age 18–60</span></div>`;
+  d.occupations.forEach(o => {
+    occCard.innerHTML += `<div class="occ-row"><div class="occ-icon">${o.icon}</div><div class="occ-name">${o.name}</div><div class="occ-bar-wrap"><div class="occ-bar" style="width:${o.pct*4}px"></div></div><div class="occ-pct">${o.pct}%</div><div class="occ-count">${o.count}</div></div>`;
+  });
+  occBizRow.appendChild(occCard);
+
+  const bizCard = document.createElement('div'); bizCard.className = 'card';
+  bizCard.innerHTML = `<div class="card-header"><div class="card-title">🏢 BUSINESS LANDSCAPE</div><span class="card-badge badge-orange">Commercial Activity</span></div>
+    <div class="biz-grid">
+      <div class="biz-card"><div class="biz-icon">🛒</div><div class="biz-val">${d.business.shops.toLocaleString()}</div><div class="biz-lbl">Shops & Establishments</div></div>
+      <div class="biz-card"><div class="biz-icon">🏭</div><div class="biz-val">${d.business.industries}</div><div class="biz-lbl">Industries & Factories</div></div>
+      <div class="biz-card"><div class="biz-icon">🚀</div><div class="biz-val">${d.business.startups}</div><div class="biz-lbl">Registered Startups</div></div>
+      <div class="biz-card"><div class="biz-icon">🏪</div><div class="biz-val">${d.business.markets}</div><div class="biz-lbl">Weekly Markets</div></div>
+      <div class="biz-card"><div class="biz-icon">🏦</div><div class="biz-val">${d.business.banks}</div><div class="biz-lbl">Banks & ATMs</div></div>
+      <div class="biz-card"><div class="biz-icon">🏨</div><div class="biz-val">${d.business.hotels}</div><div class="biz-lbl">Hotels & Eateries</div></div>
+    </div>`;
+
+  const bcWrap = document.createElement('div'); bcWrap.style.height='130px'; bcWrap.style.marginTop='14px';
+  const bcv = document.createElement('canvas'); bcv.id='bizBar'; bcWrap.appendChild(bcv);
+  bizCard.appendChild(bcWrap);
+  occBizRow.appendChild(bizCard);
+
+  setTimeout(() => {
+    charts.bizBar = new Chart(document.getElementById('bizBar'), {
+      type:'bar',
+      data:{ labels:['Shops','Industries','Startups','Markets','Banks','Hotels'], datasets:[{data:[d.business.shops,d.business.industries,d.business.startups,d.business.markets,d.business.banks,d.business.hotels], backgroundColor:['#00d4ff88','#7c3aed88','#10b98188','#f59e0b88','#ec489988','#3b82f688'], borderRadius:4}]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#64748b',font:{size:9}},grid:{display:false}}, y:{ticks:{color:'#64748b',font:{size:9}},grid:{color:'#1e2d45'}}}}
+    });
+  },100);
+
+  renderMandalTable(mc, d);
+}
+
+function renderMandalTable(mc, d) {
+  const tCard = document.createElement('div'); tCard.className = 'card anim-in';
+  tCard.innerHTML = `<div class="card-header"><div class="card-title">📍 MANDAL-LEVEL BREAKDOWN</div><span class="card-badge badge-blue">Administrative Units</span></div>
+  <table class="vtable">
+    <thead><tr><th>#</th><th>Mandal</th><th>Population</th><th>Voters</th><th>Male Voters</th><th>Female Voters</th><th>Issues</th><th>Projects</th></tr></thead>
+    <tbody id="mandalTbody"></tbody>
+  </table>`;
+  mc.appendChild(tCard);
+  const tbody = document.getElementById('mandalTbody');
+  d.mandals.forEach((m,i) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td style="color:var(--muted)">${i+1}</td><td class="v-name">${m.name}</td><td class="v-pop">${m.pop.toLocaleString()}</td><td>${m.voters.toLocaleString()}</td><td style="color:#3b82f6">${m.maleV.toLocaleString()}</td><td style="color:#ec4899">${m.femV.toLocaleString()}</td><td><span class="issue-severity sev-${m.issues>3?'high':m.issues>2?'med':'low'}">${m.issues}</span></td><td><span style="color:var(--green);font-weight:700">${m.projects}</span></td>`;
+    tbody.appendChild(row);
+  });
+
+  const vCard = document.createElement('div'); vCard.className = 'card anim-in';
+  vCard.innerHTML = `<div class="card-header"><div class="card-title">🏘️ VILLAGE / WARD LEVEL</div><span class="card-badge badge-green">Granular View</span></div>
+  <table class="vtable">
+    <thead><tr><th>#</th><th>Village/Ward</th><th>Population</th><th>Male Voters</th><th>Female Voters</th><th>Literacy</th><th>Issues</th><th>Workers</th></tr></thead>
+    <tbody id="villageTbody"></tbody>
+  </table>`;
+  mc.appendChild(vCard);
+  const vtbody = document.getElementById('villageTbody');
+  d.villages.forEach((v,i) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td style="color:var(--muted)">${i+1}</td><td class="v-name">${v.name}</td><td class="v-pop">${v.pop.toLocaleString()}</td><td style="color:#3b82f6">${v.maleV.toLocaleString()}</td><td style="color:#ec4899">${v.femV.toLocaleString()}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="progress-mini" style="width:60px"><div class="progress-fill" style="width:${v.literacy}%;background:var(--green)"></div></div><span style="color:var(--green);font-weight:600">${v.literacy}%</span></div></td>
+      <td><span class="issue-severity sev-${v.issues>3?'high':v.issues>2?'med':'low'}">${v.issues}</span></td><td><span style="color:var(--accent);font-weight:700">${v.workers}</span></td>`;
+    vtbody.appendChild(row);
+  });
+}
+
+// =============================
+// DEMOGRAPHICS VIEW
+// =============================
+function renderDemographics(mc, d) {
+  mc.innerHTML += `<div class="breadcrumb anim-in"><span>Andhra Pradesh</span><div class="sep-bc">›</div><span>${d.name}</span> — Demographics Deep-Dive</div>`;
+
+  mc.innerHTML += `<div class="grid-2 anim-in delay-1" id="ageCasteRow"></div>`;
+  const ageCasteRow = document.getElementById('ageCasteRow');
+
+  const ageCard = document.createElement('div'); ageCard.className = 'card';
+  ageCard.innerHTML = `<div class="card-header"><div class="card-title">🔺 AGE-GENDER PYRAMID</div><span class="card-badge badge-blue">Population Structure</span></div>
+    <div style="display:flex;justify-content:center;gap:20px;margin-bottom:8px">
+      <span style="font-size:11px;color:#3b82f6">◼ Male</span>
+      <span style="font-size:11px;color:#ec4899">◼ Female</span>
+    </div>`;
+  const maxVal = Math.max(...d.ageGroups.map(g => Math.max(g.m,g.f)));
+  d.ageGroups.slice().reverse().forEach(g => {
+    const mPct = (g.m/maxVal*120).toFixed(0);
+    const fPct = (g.f/maxVal*120).toFixed(0);
+    ageCard.innerHTML += `<div class="age-row">
+      <div class="age-label">${g.g}</div>
+      <div style="flex:1;display:flex;justify-content:flex-end"><div class="age-bar-left" style="width:${mPct}px;background:#3b82f6;opacity:0.8"></div></div>
+      <div class="age-center"></div>
+      <div style="flex:1"><div class="age-bar-right" style="width:${fPct}px;background:#ec4899;opacity:0.8"></div></div>
+    </div>`;
+  });
+  ageCasteRow.appendChild(ageCard);
+
+  const casteCard = document.createElement('div'); casteCard.className = 'card';
+  const casteWrap = document.createElement('div'); casteWrap.style.height = '220px';
+  const casteCV = document.createElement('canvas'); casteCV.id = 'castePie';
+  casteWrap.appendChild(casteCV); 
+  casteCard.innerHTML = `<div class="card-header"><div class="card-title">🫂 SOCIAL COMPOSITION</div><span class="card-badge badge-orange">Community Share</span></div>`;
+  casteCard.appendChild(casteWrap);
+  ageCasteRow.appendChild(casteCard);
+
+  setTimeout(() => {
+    charts.castePie = new Chart(document.getElementById('castePie'), {
+      type:'pie',
+      data:{ labels:['OBC','General','SC','ST'], datasets:[{data:[d.obc,d.general,d.sc,d.st], backgroundColor:['#7c3aed','#00d4ff','#f59e0b','#10b981'], borderWidth:0}]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'right', labels:{color:'#94a3b8',font:{size:11},boxWidth:12,padding:10}}, tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw}%`}}}}
+    });
+  },100);
+
+  mc.innerHTML += `<div class="grid-2 anim-in delay-2" id="trendLitRow"></div>`;
+  const trendLitRow = document.getElementById('trendLitRow');
+
+  const tCard = document.createElement('div'); tCard.className='card';
+  const tWrap = document.createElement('div'); tWrap.style.height='200px';
+  const tCV = document.createElement('canvas'); tCV.id='voterTrend';
+  tWrap.appendChild(tCV);
+  tCard.innerHTML = `<div class="card-header"><div class="card-title">📈 VOTER TREND 2009–2024</div><span class="card-badge badge-blue">Gender Enrollment</span></div>`;
+  tCard.appendChild(tWrap);
+  trendLitRow.appendChild(tCard);
+
+  const lCard = document.createElement('div'); lCard.className='card';
+  const lWrap = document.createElement('div'); lWrap.style.height='200px';
+  const lCV = document.createElement('canvas'); lCV.id='litChart';
+  lWrap.appendChild(lCV);
+  lCard.innerHTML = `<div class="card-header"><div class="card-title">📊 LITERACY & DEMOGRAPHICS</div><span class="card-badge badge-green">Education Indicators</span></div>`;
+  lCard.appendChild(lWrap);
+  trendLitRow.appendChild(lCard);
+
+  setTimeout(() => {
+    charts.voterTrend = new Chart(document.getElementById('voterTrend'), {
+      type:'line',
+      data:{
+        labels:['2009','2014','2019','2024'],
+        datasets:[
+          {label:'Male',data:[d.maleVoters*0.8,d.maleVoters*0.9,d.maleVoters*0.98,d.maleVoters],borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,0.08)',tension:0.4,fill:true},
+          {label:'Female',data:[d.femaleVoters*0.78,d.femaleVoters*0.88,d.femaleVoters*0.96,d.femaleVoters],borderColor:'#ec4899',backgroundColor:'rgba(236,72,153,0.08)',tension:0.4,fill:true}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},scales:{x:{ticks:{color:'#64748b'},grid:{color:'#1e2d45'}},y:{ticks:{color:'#64748b'},grid:{color:'#1e2d45'}}}}
+    });
+    charts.litChart = new Chart(document.getElementById('litChart'), {
+      type:'bar',
+      data:{
+        labels:['Literacy %','Female Literacy%','Urban Pop%','Children %','SC%','ST%'],
+        datasets:[{data:[d.literacy,d.literacy-4,64,11.7,d.sc,d.st],backgroundColor:['#00d4ff','#ec4899','#7c3aed','#f59e0b','#10b981','#ff6b35'],borderRadius:5}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#64748b'},grid:{color:'#1e2d45'},max:100}}}
+    });
+  },100);
+}
+
+// =============================
+// DEVELOPMENT VIEW
+// =============================
+function renderDevelopment(mc, d) {
+  mc.innerHTML += `<div class="breadcrumb anim-in"><span>${d.name}</span> — Development & Infrastructure Track</div>`;
+
+  mc.innerHTML += `<div class="grid-4 anim-in delay-1">
+    <div class="kpi-card" style="--kpi-color:#10b981"><div class="kpi-icon">💰</div><div class="kpi-label">Total Investment</div><div class="kpi-value">₹2856 Cr</div><div class="kpi-sub">2020–2024</div></div>
+    <div class="kpi-card" style="--kpi-color:#00d4ff"><div class="kpi-icon">🏗️</div><div class="kpi-label">Projects Completed</div><div class="kpi-value">23</div><div class="kpi-sub">Out of 28 planned</div></div>
+    <div class="kpi-card" style="--kpi-color:#f59e0b"><div class="kpi-icon">🔄</div><div class="kpi-label">In Progress</div><div class="kpi-value">5</div><div class="kpi-sub">Expected: Q3 2025</div></div>
+    <div class="kpi-card" style="--kpi-color:#7c3aed"><div class="kpi-icon">📋</div><div class="kpi-label">Fund Utilisation</div><div class="kpi-value">88%</div><div class="kpi-sub">of allocated budget</div></div>
+  </div>`;
+
+  mc.innerHTML += `<div class="grid-2 anim-in delay-2" id="devChartsRow"></div>`;
+  const devChartsRow = document.getElementById('devChartsRow');
+
+  const bcCard = document.createElement('div'); bcCard.className='card';
+  const bcWrap = document.createElement('div'); bcWrap.style.height='220px';
+  const bcCV = document.createElement('canvas'); bcCV.id='budgetCat';
+  bcWrap.appendChild(bcCV);
+  bcCard.innerHTML = `<div class="card-header"><div class="card-title">💸 BUDGET BY CATEGORY</div><span class="card-badge badge-blue">5-Year Spend</span></div>`;
+  bcCard.appendChild(bcWrap);
+  devChartsRow.appendChild(bcCard);
+
+  const yrCard = document.createElement('div'); yrCard.className='card';
+  const yrWrap = document.createElement('div'); yrWrap.style.height='220px';
+  const yrCV = document.createElement('canvas'); yrCV.id='yearlySpend';
+  yrWrap.appendChild(yrCV);
+  yrCard.innerHTML = `<div class="card-header"><div class="card-title">📅 YEARLY INVESTMENT</div><span class="card-badge badge-green">₹ Crores</span></div>`;
+  yrCard.appendChild(yrWrap);
+  devChartsRow.appendChild(yrCard);
+
+  setTimeout(() => {
+    charts.budgetCat = new Chart(document.getElementById('budgetCat'),{
+      type:'doughnut',
+      data:{labels:['Roads & Infra','Water & Sanitation','Education','Health','Digital','Sports'],datasets:[{data:[38,28,18,22,12,8],backgroundColor:['#00d4ff','#3b82f6','#7c3aed','#10b981','#f59e0b','#ec4899'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:11},boxWidth:12}}}}
+    });
+    charts.yearlySpend = new Chart(document.getElementById('yearlySpend'),{
+      type:'bar',
+      data:{labels:['2020','2021','2022','2023','2024'],datasets:[{label:'Spend (₹ Cr)',data:[570,570,560,850,600],backgroundColor:['#00d4ff99','#7c3aed99','#10b98199','#f59e0b99','#ec489999'],borderRadius:5}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b'},grid:{display:false}},y:{ticks:{color:'#64748b'},grid:{color:'#1e2d45'}}}}
+    });
+  },100);
+
+  const spCard = document.createElement('div'); spCard.className='card anim-in delay-3';
+  spCard.innerHTML = `<div class="card-header"><div class="card-title">📊 SECTOR DEVELOPMENT PROGRESS</div><span class="card-badge badge-orange">vs State Average</span></div>`;
+  const sectors = [
+    {name:'Road Connectivity',const_val:78,state:72,color:'#00d4ff'},
+    {name:'Drinking Water Coverage',const_val:68,state:74,color:'#3b82f6'},
+    {name:'Electricity (24hr)',const_val:94,state:89,color:'#f59e0b'},
+    {name:'School Enrollment',const_val:91,state:88,color:'#10b981'},
+    {name:'Health Coverage',const_val:62,state:71,color:'#ec4899'},
+    {name:'Sanitation (ODF)',const_val:84,state:79,color:'#7c3aed'},
+  ];
+  sectors.forEach(s => {
+    spCard.innerHTML += `<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:12px;color:var(--text)">${s.name}</span>
+        <span style="font-size:11px;color:${s.const_val>=s.state?'var(--green)':'var(--red)'}">${s.const_val}% <span style="color:var(--muted)">(State: ${s.state}%)</span></span>
+      </div>
+      <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative">
+        <div style="position:absolute;left:0;top:0;height:100%;width:${s.state}%;background:var(--border);border-radius:4px"></div>
+        <div style="position:absolute;left:0;top:0;height:100%;width:${s.const_val}%;background:${s.color};border-radius:4px;opacity:0.85"></div>
+      </div>
+    </div>`;
+  });
+  mc.appendChild(spCard);
+}
+
+// =============================
+// WORKERS VIEW
+// =============================
+function renderWorkers(mc, d) {
+  mc.innerHTML += `<div class="breadcrumb anim-in"><span>${d.name}</span> — District Administration & Ground Team</div>`;
+
+  mc.innerHTML += `<div class="grid-4 anim-in delay-1">
+    <div class="kpi-card" style="--kpi-color:#00d4ff"><div class="kpi-icon">👥</div><div class="kpi-label">Total Workers</div><div class="kpi-value">2,845</div><div class="kpi-sub">Across all mandals</div></div>
+    <div class="kpi-card" style="--kpi-color:#10b981"><div class="kpi-icon">🏘️</div><div class="kpi-label">Village Level</div><div class="kpi-value">2,084</div><div class="kpi-sub">Booth agents & sarpanches</div></div>
+    <div class="kpi-card" style="--kpi-color:#7c3aed"><div class="kpi-icon">🏢</div><div class="kpi-label">Mandal Level</div><div class="kpi-value">761</div><div class="kpi-sub">Officers & coordinators</div></div>
+    <div class="kpi-card" style="--kpi-color:#f59e0b"><div class="kpi-icon">📍</div><div class="kpi-label">Coverage</div><div class="kpi-value">98%</div><div class="kpi-sub">942 of 960 areas</div></div>
+  </div>`;
+
+  const wCard = document.createElement('div'); wCard.className='card anim-in delay-2';
+  wCard.innerHTML = `<div class="card-header"><div class="card-title">🤝 ADMINISTRATION DIRECTORY</div><span class="card-badge badge-blue">District & Mandal Level</span></div><div class="worker-grid" id="workerGrid"></div>`;
+  mc.appendChild(wCard);
+  const wGrid = document.getElementById('workerGrid');
+  d.workers.forEach(w => {
+    wGrid.innerHTML += `<div class="worker-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="worker-name">${w.name}</div>
+        <span class="worker-badge" style="background:${w.level==='District'?'rgba(255,107,53,0.15)':w.level==='Mandal'?'rgba(124,58,237,0.15)':'rgba(16,185,129,0.15)'};color:${w.level==='District'?'#ff6b35':w.level==='Mandal'?'var(--accent3)':'var(--green)'};border-color:${w.level==='District'?'rgba(255,107,53,0.3)':w.level==='Mandal'?'rgba(124,58,237,0.3)':'rgba(16,185,129,0.3)'}">${w.level}</span>
+      </div>
+      <div class="worker-role">${w.role}</div>
+      <div class="worker-contact">📞 ${w.phone}</div>
+    </div>`;
+  });
+
+  mc.innerHTML += `<div class="grid-2 anim-in delay-3" id="workerChartRow"></div>`;
+  const wcRow = document.getElementById('workerChartRow');
+  const wcCard = document.createElement('div'); wcCard.className='card';
+  const wcWrap = document.createElement('div'); wcWrap.style.height='200px';
+  const wcCV = document.createElement('canvas'); wcCV.id='workerByMandal';
+  wcWrap.appendChild(wcCV);
+  wcCard.innerHTML = `<div class="card-header"><div class="card-title">📊 WORKERS BY MANDAL</div><span class="card-badge badge-green">Distribution</span></div>`;
+  wcCard.appendChild(wcWrap);
+  wcRow.appendChild(wcCard);
+
+  const wlCard = document.createElement('div'); wlCard.className='card';
+  const wlWrap = document.createElement('div'); wlWrap.style.height='200px';
+  const wlCV = document.createElement('canvas'); wlCV.id='workerByLevel';
+  wlWrap.appendChild(wlCV);
+  wlCard.innerHTML = `<div class="card-header"><div class="card-title">🔵 WORKERS BY LEVEL</div><span class="card-badge badge-orange">Hierarchy</span></div>`;
+  wlCard.appendChild(wlWrap);
+  wcRow.appendChild(wlCard);
+
+  setTimeout(() => {
+    charts.workerByMandal = new Chart(document.getElementById('workerByMandal'),{
+      type:'bar',
+      data:{labels:d.mandals.map(m => m.name.split(' ')[0]),datasets:[{label:'Workers',data:d.mandals.map(m => Math.floor(m.pop/2000)),backgroundColor:'#00d4ff88',borderRadius:5}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#64748b'},grid:{color:'#1e2d45'}}}}
+    });
+    charts.workerByLevel = new Chart(document.getElementById('workerByLevel'),{
+      type:'doughnut',
+      data:{labels:['Village/Booth','Mandal Level','District Level'],datasets:[{data:[2084,700,61],backgroundColor:['#10b981','#7c3aed','#ff6b35'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:11},boxWidth:12}}}}
+    });
+  },100);
+}
+
+// INIT
+renderDashboard();
+</script>
+</body>
+</html>
